@@ -34,20 +34,6 @@ CPU smoke test: `python train.py --steps 50 --n_layers 2 --d_model 64 --n_heads 
 
 Each run saves `<name>.pt` (best val checkpoint) and `<name>_history.json` (curves + exact full-validation loss/perplexity).
 
-## 3-day plan
-**Day 1 (today/Wed): understand and run**
-- Read `data.py` then `model.py` alongside the notes. You must be able to state every tensor shape.
-- Commit in stages (the graders look at your history): dataset, then attention, then block + GPT, then training loop.
-- Run `test_causal.py` and a short training run on Colab.
-
-**Day 2: full training and experiments**
-- Full run (6000 steps, as in the brief). Save `history.json`, plot train/val loss, record val perplexity.
-- 1–2 small ablations to talk about, e.g. no positional embedding, no 1/√d scaling, fewer layers, greedy vs sampling.
-
-**Day 3: results and oral prep**
-- Put the sample outputs, loss curve and perplexity in this README.
-- Rehearse the 5 oral topics (see the notes file, section 10), then push to GitHub and submit the link on Moodle.
-
 ## Results
 All runs: 6 layers, 8 heads, d_model = 384, B = N = 128, Adam (lr 3e-4, cosine decay), dropout 0.1, grad clip 1.0,
 6000 steps on a Colab T4 GPU with mixed precision (~16 min per run). Loss/perplexity = **best checkpoint, evaluated on the full validation set** (10% held out).
