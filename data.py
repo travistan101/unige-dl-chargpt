@@ -1,9 +1,8 @@
 """Character-level dataset for Tiny Shakespeare.
 
 Interface follows the project brief (adapted from minGPT's CharDataset).
-Course references:
-  [10-1] auto-regression: model P(x_t | x_<t); the target is the input shifted by one.
-  [12-3] tokens are integer indices that nn.Embedding looks up.
+Auto-regression: the model learns P(x_t | x_<t), so the target is the input shifted by one.
+Tokens are integer indices that nn.Embedding looks up.
 """
 from types import SimpleNamespace
 
@@ -32,7 +31,7 @@ class CharDataset(Dataset):
         return len(self.data) - self.block_size
 
     def __getitem__(self, idx):
-        # Grab block_size + 1 chars; x = first T, y = last T (shifted by one) [10-1]
+        # Grab block_size + 1 chars; x = first T, y = last T (shifted by one)
         chunk = self.data[idx: idx + self.block_size + 1]
         x = chunk[:-1]  # (T,)
         y = chunk[1:]   # (T,)  y[t] is the character that follows x[0..t]
@@ -47,7 +46,7 @@ class CharDataset(Dataset):
 
 
 def load_splits(path: str, block_size: int, val_frac: float = 0.1):
-    """90/10 contiguous train/val split; val reuses the training vocabulary [2-4 evaluation protocols]."""
+    """90/10 contiguous train/val split; val reuses the training vocabulary."""
     text = open(path, encoding='utf-8').read()
     n = int(len(text) * (1 - val_frac))
     config = SimpleNamespace(block_size=block_size)

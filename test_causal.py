@@ -1,8 +1,8 @@
 """Sanity checks to show in the oral.
 
-1. Causality [13-2]: changing a FUTURE token must not change the logits at earlier positions.
-2. Initial loss ~ ln(V) [10-1]: an untrained model predicts roughly uniformly.
-3. Shapes [13-3]: logits are (B, T, V).
+1. Causality: changing a FUTURE token must not change the logits at earlier positions.
+2. Initial loss ~ ln(V): an untrained model predicts roughly uniformly.
+3. Shapes: logits are (B, T, V).
 """
 import math
 import torch

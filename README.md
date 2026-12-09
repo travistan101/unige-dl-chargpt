@@ -1,17 +1,17 @@
 # Miniproject 2: Small character-level language model (GPT-like)
 
 Decoder-only transformer trained on Tiny Shakespeare to predict the next character.
-Course: UNIGE 14x050 Deep Learning (F. Fleuret). Code comments cite lectures as [x-y].
+Course: UNIGE 14x050 Deep Learning (F. Fleuret).
 
 ## Files
-| file | what it does | lectures |
-|---|---|---|
-| `data.py` | `CharDataset`: vocab, encode/decode, (x, y) windows with y = x shifted by one | 10-1, 12-3 |
-| `model.py` | embeddings + learned positions, causal multi-head attention, pre-norm blocks, MLP, LM head, `generate()` | 13-2, 13-3, 6-3, 6-4 |
-| `train.py` | Adam, cross-entropy, grad clipping, optional cosine LR decay, mixed precision, best-val checkpoint, exact full-val perplexity, ablation flags | 5-1, 5-2, 10-1, 12-2, 2-2, 6-6 |
-| `plot.py` | loss curves (`loss.png`) and a results table from one or more runs | |
-| `generate.py` | sample or greedy text from a checkpoint | 10-1, 13-3 |
-| `test_causal.py` | proves the mask is causal; checks initial loss ≈ ln(V) and shapes | 13-2, 10-1 |
+| file | what it does |
+|---|---|
+| `data.py` | `CharDataset`: vocab, encode/decode, (x, y) windows with y = x shifted by one |
+| `model.py` | embeddings + learned positions, causal multi-head attention, pre-norm blocks, MLP, LM head, `generate()` |
+| `train.py` | Adam, cross-entropy, grad clipping, optional cosine LR decay, mixed precision, best-val checkpoint, exact full-val perplexity, ablation flags |
+| `plot.py` | loss curves (`loss.png`) and a results table from one or more runs |
+| `generate.py` | sample or greedy text from a checkpoint |
+| `test_causal.py` | proves the mask is causal; checks initial loss ≈ ln(V) and shapes |
 
 ## Run (Google Colab, GPU runtime)
 ```
@@ -25,7 +25,7 @@ Course: UNIGE 14x050 Deep Learning (F. Fleuret). Code comments cite lectures as 
 ### Ablations (one change each, compared to `main`)
 ```
 !python train.py --lr_decay --amp --pos_emb none       --name no_pos      # no positional information
-!python train.py --lr_decay --amp --pos_emb sinusoidal --name sinusoidal  # fixed sin/cos encoding [13-3]
+!python train.py --lr_decay --amp --pos_emb sinusoidal --name sinusoidal  # fixed sin/cos encoding
 !python train.py --lr_decay --amp --no_scale           --name no_scale    # drop the 1/sqrt(d_k)
 !python train.py --lr_decay --amp --n_layers 12 --d_model 768 --name big  # the brief's tested size
 !python plot.py main_history.json no_pos_history.json sinusoidal_history.json no_scale_history.json
@@ -43,19 +43,19 @@ Raw curves are in `results/*_history.json`.
 |---|---|---|---|---|
 | **main** | learned positions, 1/√d scaling | 10.74M | **1.490** | **4.44** |
 | no_pos | no positional encoding | 10.69M | 1.522 | 4.58 |
-| sinusoidal | fixed sin/cos encoding [13-3] | 10.69M | 1.502 | 4.49 |
+| sinusoidal | fixed sin/cos encoding | 10.69M | 1.502 | 4.49 |
 | no_scale | no 1/√d_k in attention | 10.74M | 1.502 | 4.49 |
 
-Start: loss 4.35 ≈ ln(65) = 4.17, i.e. a uniform guess over 65 characters [10-1]. End: perplexity 4.44, so the model is as uncertain as a choice between about 4.4 characters.
+Start: loss 4.35 ≈ ln(65) = 4.17, i.e. a uniform guess over 65 characters. End: perplexity 4.44, so the model is as uncertain as a choice between about 4.4 characters.
 
 ![main run](results/loss_main.png)
 ![ablations](results/loss_ablations.png)
 
 ### Observations
-- **Overfitting [2-2]:** train loss keeps falling to 1.14, but val loss plateaus at about 1.49 from step 3500. The best-val checkpoint (step 3500) is kept, not the last one. More dropout or a smaller model would be the next lever.
-- **No positional encoding is the worst setting**, and learns visibly slower early (val 2.29 vs 2.12 at step 250). Attention is permutation-equivariant [13-2], so it can't tell positions apart from content alone. The gap is smaller than expected, though: the **causal mask leaks position**, because token *t* averages over exactly *t* tokens. Local character statistics also need little absolute position.
+- **Overfitting:** train loss keeps falling to 1.14, but val loss plateaus at about 1.49 from step 3500. The best-val checkpoint (step 3500) is kept, not the last one. More dropout or a smaller model would be the next lever.
+- **No positional encoding is the worst setting**, and learns visibly slower early (val 2.29 vs 2.12 at step 250). Attention is permutation-equivariant, so it can't tell positions apart from content alone. The gap is smaller than expected, though: the **causal mask leaks position**, because token *t* averages over exactly *t* tokens. Local character statistics also need little absolute position.
 - **Sinusoidal ≈ learned:** it learns slightly faster at first (the encoding is meaningful from step 1), but it ends a bit worse and overfits more after step 3500 (val drifts up to 1.53).
-- **Removing 1/√d_k costs a little (1.502 vs 1.490).** With d_k = 48 the unscaled scores have about 7× the standard deviation, which pushes the softmax towards saturation and small gradients [13-3]. Pre-norm LayerNorm keeps q and k small, which limits the damage at this size. The effect should grow with larger d_k.
+- **Removing 1/√d_k costs a little (1.502 vs 1.490).** With d_k = 48 the unscaled scores have about 7× the standard deviation, which pushes the softmax towards saturation and small gradients. Pre-norm LayerNorm keeps q and k small, which limits the damage at this size. The effect should grow with larger d_k.
 - **Caveat:** one seed per run. Differences of about 0.01 (sinusoidal, no_scale) are within run-to-run noise. The no_pos gap (0.03, plus the slower start) is the clearest effect.
 
 ### Sample (main, seed "O God, O God!", sampling)

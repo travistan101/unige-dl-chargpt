@@ -1,13 +1,11 @@
 """Train the character-level GPT on Tiny Shakespeare.
 
-Course references:
-  [5-1]  cross-entropy loss, [10-1] perplexity = exp(loss)
-  [5-2]  Adam (beta1=0.9, beta2=0.999)
-  [12-2] gradient norm clipping
-  [13-2] standard loop: forward, loss, zero_grad, backward, step
-  [6-3]  model.train() / model.eval() switch dropout on and off
-  [2-2, 2-4] held-out validation set; keep the checkpoint with the best val loss (overfitting)
-  [6-6]  GPU, mixed precision (--amp)
+- cross-entropy loss; perplexity = exp(loss)
+- Adam (beta1=0.9, beta2=0.999), gradient norm clipping, optional cosine LR decay
+- standard loop: forward, loss, zero_grad, backward, step
+- model.train() / model.eval() switch dropout on and off
+- held-out validation set; keep the checkpoint with the best val loss (overfitting)
+- mixed precision on GPU (--amp)
 
 Main run (Colab GPU):   python train.py --lr_decay --amp --name main
 Ablations:              python train.py --lr_decay --amp --pos_emb none --name no_pos
@@ -63,7 +61,7 @@ model = GPT(V, args.block_size, args.n_layers, args.n_heads, args.d_model, args.
             pos_emb=args.pos_emb, scale=not args.no_scale).to(device)
 n_params = sum(p.numel() for p in model.parameters())
 print(f'parameters: {n_params/1e6:.2f}M')
-print(f'sanity: expected initial loss ~ ln(V) = {math.log(V):.3f}')   # uniform prediction [10-1]
+print(f'sanity: expected initial loss ~ ln(V) = {math.log(V):.3f}')   # uniform prediction
 
 optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, betas=(0.9, 0.999))
 scheduler = torch.optim.lr_scheduler.LambdaLR(        # optional cosine decay from lr to ~0
@@ -79,7 +77,7 @@ def forward(x, y):
 @torch.no_grad()
 def evaluate():
     """Quick estimate on random val windows (used for monitoring)."""
-    model.eval()                       # dropout off [6-3]
+    model.eval()                       # dropout off
     losses = [forward(x.to(device), y.to(device))[1].item() for x, y in val_dl]
     model.train()
     return sum(losses) / len(losses)
@@ -112,9 +110,9 @@ for step, (x, y) in enumerate(train_dl, 1):
     x, y = x.to(device), y.to(device)          # (B,T), (B,T)
     _, loss = forward(x, y)                    # forward + cross-entropy
     optimizer.zero_grad()
-    scaler.scale(loss).backward()              # autograd computes all gradients [4-2]
+    scaler.scale(loss).backward()              # autograd computes all gradients
     scaler.unscale_(optimizer)                 # clip the true gradients, not the scaled ones
-    torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip)   # [12-2]
+    torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip)   # rescale if norm > clip
     scaler.step(optimizer)
     scaler.update()
     scheduler.step()
@@ -123,7 +121,7 @@ for step, (x, y) in enumerate(train_dl, 1):
         val = evaluate()
         history.append({'step': step, 'train': loss.item(), 'val': val, 'time': time.time() - t0})
         tag = ''
-        if val < best_val:                     # keep the best model, not the last [2-2]
+        if val < best_val:                     # keep the best model, not the last
             best_val = val
             save(f'{args.name}.pt')
             tag = ' *saved'

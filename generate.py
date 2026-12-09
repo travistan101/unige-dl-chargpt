@@ -1,7 +1,7 @@
 """Generate text from a trained checkpoint.
 
-python generate.py --seed "O God, O God!" --n 500            # sampling [10-1]
-python generate.py --seed "O God, O God!" --n 500 --greedy   # argmax   [13-3]
+python generate.py --seed "O God, O God!" --n 500            # sampling
+python generate.py --seed "O God, O God!" --n 500 --greedy   # argmax
 """
 import argparse
 import torch
