@@ -27,7 +27,6 @@ Course: UNIGE 14x050 Deep Learning (F. Fleuret).
 !python train.py --lr_decay --amp --pos_emb none       --name no_pos      # no positional information
 !python train.py --lr_decay --amp --pos_emb sinusoidal --name sinusoidal  # fixed sin/cos encoding
 !python train.py --lr_decay --amp --no_scale           --name no_scale    # drop the 1/sqrt(d_k)
-!python train.py --lr_decay --amp --n_layers 12 --d_model 768 --name big  # the brief's tested size
 !python plot.py main_history.json no_pos_history.json sinusoidal_history.json no_scale_history.json
 ```
 CPU smoke test: `python train.py --steps 50 --n_layers 2 --d_model 64 --n_heads 4 --batch_size 16`
