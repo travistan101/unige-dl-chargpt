@@ -11,7 +11,6 @@ Main run (Colab GPU):   python train.py --lr_decay --amp --name main
 Ablations:              python train.py --lr_decay --amp --pos_emb none --name no_pos
                         python train.py --lr_decay --amp --no_scale --name no_scale
                         python train.py --lr_decay --amp --pos_emb sinusoidal --name sinusoidal
-Brief's size:           python train.py --lr_decay --amp --n_layers 12 --d_model 768 --name big
 CPU smoke test:         python train.py --steps 50 --n_layers 2 --d_model 64 --n_heads 4 --batch_size 16
 """
 import argparse, json, math, time
