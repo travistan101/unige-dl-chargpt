@@ -15,7 +15,7 @@ class CharDataset(Dataset):
 
     def __init__(self, config, data: str, chars=None):
         # Same signature as the brief's interface: config carries block_size
-        # Vocabulary = sorted set of characters. Pass `chars` to reuse the training vocab on val.
+        # Vocabulary = sorted set of characters. Pass `chars` to share one vocabulary between train and val.
         self.chars = sorted(set(data)) if chars is None else chars
         self.stoi = {ch: i for i, ch in enumerate(self.chars)}  # char -> int
         self.itos = {i: ch for ch, i in self.stoi.items()}      # int  -> char
@@ -46,7 +46,7 @@ class CharDataset(Dataset):
 
 
 def load_splits(path: str, block_size: int, val_frac: float = 0.1):
-    """90/10 contiguous train/val split; val reuses the training vocabulary."""
+    """90/10 contiguous train/val split; both share one vocabulary built from the full text."""
     text = open(path, encoding='utf-8').read()
     n = int(len(text) * (1 - val_frac))
     config = SimpleNamespace(block_size=block_size)
